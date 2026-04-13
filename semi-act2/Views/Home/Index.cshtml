@@ -1,0 +1,164 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var role = ViewBag.Role as string ?? "Guest";
+    var isAdmin = role == "Admin";
+    var userCount = AppWithValidation.Models.DataStore.Users.Count;
+    var txnCount = AppWithValidation.Models.DataStore.Transactions.Count;
+    var totalAmount = AppWithValidation.Models.DataStore.Transactions.Sum(t => t.Amount);
+}
+
+<!-- Welcome Alert -->
+<div class="alert alert-primary d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+    <div>
+        Welcome back! You are logged in as <strong>@role</strong>.
+        @if (!isAdmin)
+        {
+            <span>Switch to <strong>Admin</strong> in the sidebar to unlock full access.</span>
+        }
+    </div>
+</div>
+
+<!-- Stat Cards Row: col-sm-6 col-lg-3 -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3">
+                    <i class="bi bi-people-fill fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold text-dark">@userCount</div>
+                    <div class="text-muted small">Registered Users</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3">
+                    <i class="bi bi-receipt fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold text-dark">@txnCount</div>
+                    <div class="text-muted small">Transactions</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-3">
+                    <i class="bi bi-cash-stack fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold text-dark">₱@totalAmount.ToString("N2")</div>
+                    <div class="text-muted small">Total Amount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon @(isAdmin ? "bg-danger bg-opacity-10 text-danger" : "bg-secondary bg-opacity-10 text-secondary") rounded-3">
+                    <i class="bi @(isAdmin ? "bi-shield-fill-check" : "bi-eye-fill") fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold text-dark">@role</div>
+                    <div class="text-muted small">Current Role</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Row -->
+<div class="row g-3">
+
+    <!-- Role Permissions Card -->
+    <div class="col-sm-12 col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold border-bottom">
+                <i class="bi bi-info-circle me-2 text-primary"></i>Role Permissions
+            </div>
+            <div class="card-body">
+                @if (isAdmin)
+                {
+                    <div class="alert alert-success py-2 mb-3">
+                        <i class="bi bi-shield-fill-check me-1"></i><strong>Admin</strong> — full access enabled.
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Add, edit, and delete users</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Add and delete transactions</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Full dashboard access</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>View all records</li>
+                    </ul>
+                }
+                else
+                {
+                    <div class="alert alert-secondary py-2 mb-3">
+                        <i class="bi bi-eye-fill me-1"></i><strong>Guest</strong> — read-only access.
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>View users (read-only)</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>View transactions (read-only)</li>
+                        <li class="mb-2"><i class="bi bi-x-circle-fill text-danger me-2"></i>Cannot add, edit, or delete</li>
+                        <li><i class="bi bi-x-circle-fill text-danger me-2"></i>No data modification</li>
+                    </ul>
+                }
+            </div>
+            @if (isAdmin)
+            {
+                <div class="card-footer bg-white border-top d-flex gap-2">
+                    <a href="/Users/Create" class="btn btn-success btn-sm">
+                        <i class="bi bi-person-plus me-1"></i>Add User
+                    </a>
+                    <a href="/Transactions/Create" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Add Transaction
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Transactions Card -->
+    <div class="col-sm-12 col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold border-bottom">
+                <i class="bi bi-clock-history me-2 text-primary"></i>Recent Transactions
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in AppWithValidation.Models.DataStore.Transactions.OrderByDescending(x => x.Date).Take(4))
+                            {
+                                <tr>
+                                    <td><span class="badge bg-secondary">@t.TransactionId</span></td>
+                                    <td class="text-truncate" style="max-width:140px;">@t.Description</td>
+                                    <td class="text-end text-success fw-semibold">₱@t.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-top">
+                <a href="/Transactions/Index" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-eye me-1"></i>View All Transactions
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

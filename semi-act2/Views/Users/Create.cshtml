@@ -1,0 +1,99 @@
+@model AppWithValidation.Models.UserModel
+@{
+    ViewData["Title"] = "Add User";
+    var courses = ViewBag.Courses as List<string> ?? new List<string>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10 col-lg-7">
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-plus me-2 text-success"></i>Add New User
+                </h6>
+            </div>
+            <div class="card-body p-4">
+
+                <form asp-action="Create" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Row 1: Name + Email -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="Name" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1 text-muted"></i>Full Name
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. Juan dela Cruz" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">
+                                <i class="bi bi-envelope me-1 text-muted"></i>Email Address
+                            </label>
+                            <input asp-for="Email" class="form-control" placeholder="e.g. juan@email.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Course + Age -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="Course" class="form-label fw-semibold">
+                                <i class="bi bi-book me-1 text-muted"></i>Course / Category
+                            </label>
+                            <select asp-for="Course" class="form-select">
+                                <option value="">-- Select Course --</option>
+                                @foreach (var c in courses)
+                                {
+                                    <option value="@c">@c</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Course" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="Age" class="form-label fw-semibold">
+                                <i class="bi bi-calendar2-week me-1 text-muted"></i>Age
+                            </label>
+                            <input asp-for="Age" class="form-control" type="number" placeholder="18 – 60" min="18" max="60" />
+                            <span asp-validation-for="Age" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Password + Confirm Password -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="Password" class="form-label fw-semibold">
+                                <i class="bi bi-lock me-1 text-muted"></i>Password
+                            </label>
+                            <input asp-for="Password" class="form-control" placeholder="Minimum 6 characters" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold">
+                                <i class="bi bi-lock-fill me-1 text-muted"></i>Confirm Password
+                            </label>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Re-enter password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg me-1"></i>Save User
+                        </button>
+                        <a href="/Users/Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x me-1"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
